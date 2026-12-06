@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tableau de bord</title>
+<style>
+html,body{margin:0;height:100%;background:#0e1013;color:#eef0f2;font-family:Roboto,"Segoe UI",Helvetica,Arial,sans-serif;overflow:hidden}
+body{display:flex}
+#photo{position:relative;flex:1.5;background:#000;overflow:hidden}
+.ph{position:absolute;top:0;left:0;right:0;bottom:0;background-size:cover;background-position:center;opacity:0;-webkit-transition:opacity 1.6s;transition:opacity 1.6s}
+.ph.on{opacity:1}
+#shade{position:absolute;left:0;right:0;bottom:0;height:50%;background:-webkit-linear-gradient(bottom,rgba(0,0,0,.75),rgba(0,0,0,0));background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,0))}
+#clock{position:absolute;left:4vmin;bottom:3vmin}
+#time{font-size:18vmin;font-weight:200;line-height:1;letter-spacing:-.02em}
+#date{font-size:3.8vmin;margin-top:1vmin;color:#dfe3e8}
+#empty{position:absolute;top:0;left:0;right:0;bottom:0;display:none;align-items:center;justify-content:center;flex-direction:column;color:#8b929a;font-size:3vmin;text-align:center;padding:0 8vmin}
+#empty b{color:#eef0f2;font-weight:400;font-size:4vmin;margin-bottom:2vmin}
+.btn{display:inline-block;margin-top:3vmin;padding:1.8vmin 4vmin;border:1px solid #8b929a;border-radius:1vmin;color:#eef0f2;font-size:3vmin}
+#pick{position:absolute;right:2vmin;top:2vmin;padding:1vmin 2vmin;font-size:2vmin;color:#fff;background:rgba(0,0,0,.35);border-radius:1vmin;opacity:.4}
+#side{flex:1;display:flex;flex-direction:column;padding:1.5vmin 3vmin;box-sizing:border-box;min-width:0}
+.tile{border-top:1px solid rgba(255,255,255,.12);padding:1.6vmin 0;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.tile:first-child{border-top:0}
+.lb{font-size:2.1vmin;color:#8b929a;margin-bottom:.8vmin}
+#w{flex:1.25}#t{flex:1.15}#b{flex:1}#n{flex:1.6}#s{flex:.6}
+.row{display:flex;align-items:baseline}
+.big{font-size:9vmin;font-weight:300;line-height:1}
+.mid{font-size:2.7vmin;color:#c5cbd2;margin-left:2vmin}
+.fc{display:flex;margin-top:1.4vmin}
+.fc div{flex:1;font-size:2.3vmin;color:#c5cbd2}
+.fc b{font-weight:400;color:#eef0f2}
+.tp{display:flex}
+.tp div{flex:1;border-radius:1.2vmin;padding:1.4vmin 1.8vmin;margin-right:1.5vmin}
+.tp div:last-child{margin-right:0}
+.tp small{display:block;font-size:2vmin;opacity:.85}
+.tp strong{font-size:5.2vmin;font-weight:500;line-height:1.2}
+.t0{background:#2a2f36;color:#8b929a}.t1{background:#2f6fe4;color:#fff}.t2{background:#f1f1ec;color:#1a1d21}.t3{background:#d93a2f;color:#fff}
+.up{color:#4fc97d}.dn{color:#f06a5e}
+#spark{width:100%;height:8vmin;margin-top:1vmin;display:block}
+.g{display:flex;align-items:baseline;font-size:2.8vmin;padding:.45vmin 0;color:#c5cbd2}
+.g .tm{width:5.5vmin;font-size:2.6vmin}.g .tm.r{text-align:right;margin-left:auto;margin-right:0}
+.g .sc{width:6vmin;text-align:center}
+.g .w{color:#fff;font-weight:700}
+.g .st{margin-left:2vmin;font-size:1.9vmin;color:#f0b84a;width:11vmin}
+.muted{color:#6b727a;font-size:2.6vmin}
+#nt{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:10;align-items:center;justify-content:center;font-size:12vmin;font-weight:200;color:#2c3036}
+body.night #nt{display:flex}
+@media (orientation:portrait){body{position:fixed;top:0;left:100%;width:100vh;height:100vw;-webkit-transform-origin:0 0;transform-origin:0 0;-webkit-transform:rotate(90deg);transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div id="photo">
+  <div class="ph" id="p1"></div><div class="ph" id="p2"></div>
+  <div id="empty"><b>Aucune photo pour l’instant</b>Sélectionne les photos du cadre : elles restent mémorisées sur la tablette.<label class="btn" for="f">Choisir mes photos</label></div>
+  <div id="shade"></div>
+  <div id="clock"><div id="time">--:--</div><div id="date"></div></div>
+  <label id="pick" for="f">Changer les photos</label>
+  <input type="file" id="f" accept="image/*" multiple style="display:none">
+</div>
+<div id="side">
+  <div class="tile" id="w"><div class="lb">Météo à Belin-Béliet</div><div id="wb" class="muted">Chargement…</div></div>
+  <div class="tile" id="t"><div class="lb">Tempo EDF</div>
+    <div class="tp"><div id="t1" class="t0"><small>Aujourd’hui</small><strong>…</strong></div><div id="t2" class="t0"><small>Demain</small><strong>…</strong></div></div></div>
+  <div class="tile" id="b"><div class="lb">Bitcoin</div><div id="bb" class="muted">Chargement…</div></div>
+  <div class="tile" id="n"><div class="lb">NBA, cette nuit</div><div id="nb" class="muted">Chargement…</div></div>
+  <div class="tile" id="s"><div class="lb">Production solaire</div><div class="muted">À brancher (Hoymiles)</div></div>
+</div>
+<div id="nt"></div>
+<script>
+var LAT=44.5,LON=-0.77;
+var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function $(i){return document.getElementById(i)}
+function pad(n){return n<10?'0'+n:''+n}
+function get(u,cb){var x=new XMLHttpRequest();x.open('GET',u,true);x.timeout=15000;
+  x.onload=function(){try{cb(JSON.parse(x.responseText))}catch(e){cb(null)}};
+  x.onerror=function(){cb(null)};x.ontimeout=function(){cb(null)};x.send();}
+function every(fn,ms){fn();setInterval(fn,ms);}
+
+/* Horloge + mode nuit (0 h - 6 h) */
+function tick(){var d=new Date(),t=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('time').innerHTML=t;$('nt').innerHTML=t;
+  $('date').innerHTML=JOURS[d.getDay()]+' '+d.getDate()+' '+MOIS[d.getMonth()];
+  document.body.className=(d.getHours()<6)?'night':'';}
+every(tick,10000);
+
+/* Météo */
+function wc(c){
+  if(c===0)return['☀️','Ciel dégagé'];if(c===1)return['🌤','Plutôt dégagé'];if(c===2)return['⛅','Éclaircies'];
+  if(c===3)return['☁️','Couvert'];if(c===45||c===48)return['🌫','Brouillard'];
+  if(c>=51&&c<=57)return['🌦','Bruine'];if(c>=61&&c<=67)return['🌧','Pluie'];
+  if(c>=71&&c<=77)return['❄️','Neige'];if(c>=80&&c<=82)return['🌦','Averses'];
+  if(c===85||c===86)return['🌨','Averses de neige'];if(c>=95)return['⛈','Orage'];return['·',''];}
+function weather(){
+  get('https://api.open-meteo.com/v1/forecast?latitude='+LAT+'&longitude='+LON+
+  '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m'+
+  '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FParis&forecast_days=3',
+  function(d){if(!d||!d.current)return;var c=d.current,w=wc(c.weather_code),h='';
+    h+='<div class="row"><span class="big">'+Math.round(c.temperature_2m)+'°</span><span class="mid">'+w[0]+' '+w[1]+
+       '<br>ressenti '+Math.round(c.apparent_temperature)+'° · vent '+Math.round(c.wind_speed_10m)+' km/h</span></div><div class="fc">';
+    for(var i=0;i<3;i++){var dt=new Date(d.daily.time[i]+'T12:00:00'),f=wc(d.daily.weather_code[i]);
+      h+='<div><b>'+(i===0?'Aujourd’hui':JOURS[dt.getDay()])+'</b><br>'+f[0]+' '+Math.round(d.daily.temperature_2m_max[i])+'° / '+
+         Math.round(d.daily.temperature_2m_min[i])+'°<br>pluie '+(d.daily.precipitation_probability_max[i]||0)+' %</div>';}
+    $('wb').className='';$('wb').innerHTML=h+'</div>';});}
+every(weather,600000);
+
+/* Tempo EDF */
+function tempo(){
+  var N=['Non défini','Bleu','Blanc','Rouge'];
+  function one(id,path,tomorrow){get('https://www.api-couleur-tempo.fr/api/jourTempo/'+path,function(d){
+    if(!d)return;var c=d.codeJour||0;
+    $(id).className='t'+c;
+    $(id).getElementsByTagName('strong')[0].innerHTML=(c===0&&tomorrow)?'Annoncé vers 11 h':N[c];});}
+  one('t1','today',false);one('t2','tomorrow',true);}
+every(tempo,1800000);
+
+/* Bitcoin */
+function btc(){
+  get('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=1',function(d){
+    if(!d||!d.prices||!d.prices.length)return;var p=d.prices,last=p[p.length-1][1],first=p[0][1],ch=(last/first-1)*100;
+    var min=Infinity,max=-Infinity,i,pts=[];for(i=0;i<p.length;i++){if(p[i][1]<min)min=p[i][1];if(p[i][1]>max)max=p[i][1];}
+    for(i=0;i<p.length;i+=3){pts.push(Math.round(i/p.length*300)+','+Math.round(76-(p[i][1]-min)/((max-min)||1)*72));}
+    var col=ch>=0?'#4fc97d':'#f06a5e';
+    $('bb').className='';
+    $('bb').innerHTML='<div class="row"><span class="big" style="font-size:7.5vmin">'+Math.round(last).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €</span>'+
+      '<span class="mid '+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(1).replace('.',',')+' % sur 24 h</span></div>'+
+      '<svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts.join(' ')+'"/></svg>';});}
+every(btc,300000);
+
+/* NBA (ESPN, non officiel) */
+function ds(d){return d.getFullYear()+''+pad(d.getMonth()+1)+pad(d.getDate());}
+function nba(){
+  var now=new Date(),days=[ds(new Date(now.getTime()-864e5)),ds(now)],left=2,evs={};
+  function done(){
+    var list=[],k;for(k in evs){list.push(evs[k]);}
+    list.sort(function(a,b){return new Date(a.date)-new Date(b.date);});
+    var h='',i;
+    for(i=0;i<list.length&&i<8;i++){var c=list[i].competitions[0].competitors,a,hm,j;
+      for(j=0;j<2;j++){if(c[j].homeAway==='home')hm=c[j];else a=c[j];}
+      var live=list[i].status.type.state==='in';
+      h+='<div class="g"><span class="tm'+(a.winner?' w':'')+'">'+a.team.abbreviation+'</span><span class="sc'+(a.winner?' w':'')+'">'+a.score+
+        '</span><span>–</span><span class="sc'+(hm.winner?' w':'')+'">'+hm.score+'</span><span class="tm r'+(hm.winner?' w':'')+'">'+hm.team.abbreviation+
+        '</span><span class="st">'+(live?'En cours':'')+'</span></div>';}
+    $('nb').className='';$('nb').innerHTML=h||'<span class="muted">Aucun match cette nuit</span>';}
+  function load(day){get('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates='+day,function(d){
+    if(d&&d.events){for(var i=0;i<d.events.length;i++){var e=d.events[i];
+      if(e.status.type.state!=='pre'&&(now-new Date(e.date))<36*36e5){evs[e.id]=e;}}}
+    left--;if(left===0)done();});}
+  load(days[0]);load(days[1]);}
+every(nba,600000);
+
+/* Photos : stockées dans IndexedDB (restent après redémarrage) */
+var db=null,urls=[],cur=0,flip=0,timer=null;
+function openDB(cb){try{var r=indexedDB.open('cadre',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('p',{autoIncrement:true});};
+  r.onsuccess=function(){db=r.result;cb();};r.onerror=function(){cb();};}catch(e){cb();}}
+function loadPhotos(){
+  if(!db){return;}var blobs=[],q=db.transaction('p','readonly').objectStore('p').openCursor();
+  q.onsuccess=function(){var c=q.result;if(c){blobs.push(c.value);c.continue();}else{
+    var i;for(i=0;i<urls.length;i++){URL.revokeObjectURL(urls[i]);}urls=[];
+    for(i=0;i<blobs.length;i++){urls.push(URL.createObjectURL(blobs[i]));}
+    for(i=urls.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=urls[i];urls[i]=urls[j];urls[j]=t;}
+    $('empty').style.display=urls.length?'none':'flex';$('shade').style.display=urls.length?'block':'none';
+    $('pick').style.display=urls.length?'block':'none';
+    clearInterval(timer);cur=0;if(urls.length){next();timer=setInterval(next,20000);}}};}
+function next(){var a=$(flip?'p1':'p2'),b=$(flip?'p2':'p1');
+  a.style.backgroundImage='url('+urls[cur%urls.length]+')';a.className='ph on';b.className='ph';flip=1-flip;cur++;}
+$('f').onchange=function(){var files=this.files;if(!files.length||!db)return;
+  var tx=db.transaction('p','readwrite'),s=tx.objectStore('p'),i;s.clear();
+  for(i=0;i<files.length;i++){s.add(files[i]);}
+  tx.oncomplete=loadPhotos;};
+openDB(loadPhotos);
+
+/* Rechargement toutes les 6 h pour garder la tablette fluide */
+setTimeout(function(){location.reload();},6*3600*1000);
+</script>
+</body>
+</html>
