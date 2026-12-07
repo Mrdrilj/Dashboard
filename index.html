@@ -18,30 +18,31 @@ body{display:flex}
 #empty b{color:#eef0f2;font-weight:400;font-size:4vmin;margin-bottom:2vmin}
 .btn{display:inline-block;margin-top:3vmin;padding:1.8vmin 4vmin;border:1px solid #8b929a;border-radius:1vmin;color:#eef0f2;font-size:3vmin}
 #pick{position:absolute;right:2vmin;top:2vmin;padding:1vmin 2vmin;font-size:2vmin;color:#fff;background:rgba(0,0,0,.35);border-radius:1vmin;opacity:.4}
-#side{flex:1;display:flex;flex-direction:column;padding:1.5vmin 3vmin;box-sizing:border-box;min-width:0}
-.tile{border-top:1px solid rgba(255,255,255,.12);padding:1.6vmin 0;display:flex;flex-direction:column;justify-content:center;min-height:0}
+#side{flex:1;display:flex;flex-direction:column;padding:1.5vmin 3vmin;box-sizing:border-box;min-width:0;overflow:hidden}
+.tile{border-top:1px solid rgba(255,255,255,.12);padding:1.5vmin 0;display:flex;flex-direction:column;justify-content:center}
 .tile:first-child{border-top:0}
-.lb{font-size:2.1vmin;color:#8b929a;margin-bottom:.8vmin}
-#w{flex:1.25}#t{flex:1.15}#b{flex:1}#n{flex:1.6}#s{flex:.6}
+.lb{font-size:1.8vmin;color:#8b929a;margin-bottom:.7vmin}
+#w,#t,#b,#n,#s{flex:1 1 auto}#n{flex-grow:1.4}#s{flex-grow:.3}
 .row{display:flex;align-items:baseline}
-.big{font-size:9vmin;font-weight:300;line-height:1}
-.mid{font-size:2.7vmin;color:#c5cbd2;margin-left:2vmin}
+.big{font-size:7vmin;font-weight:300;line-height:1}
+.mid{font-size:2.3vmin;color:#c5cbd2;margin-left:2vmin}
 .fc{display:flex;margin-top:1.4vmin}
-.fc div{flex:1;font-size:2.3vmin;color:#c5cbd2}
+.fc div{flex:1;font-size:2vmin;line-height:1.3;color:#c5cbd2}
 .fc b{font-weight:400;color:#eef0f2}
 .tp{display:flex}
 .tp div{flex:1;border-radius:1.2vmin;padding:1.4vmin 1.8vmin;margin-right:1.5vmin}
 .tp div:last-child{margin-right:0}
-.tp small{display:block;font-size:2vmin;opacity:.85}
-.tp strong{font-size:5.2vmin;font-weight:500;line-height:1.2}
+.tp small{display:block;font-size:1.8vmin;opacity:.85}
+.tp strong{font-size:4.2vmin;font-weight:500;line-height:1.2}
 .t0{background:#2a2f36;color:#8b929a}.t1{background:#2f6fe4;color:#fff}.t2{background:#f1f1ec;color:#1a1d21}.t3{background:#d93a2f;color:#fff}
 .up{color:#4fc97d}.dn{color:#f06a5e}
-#spark{width:100%;height:8vmin;margin-top:1vmin;display:block}
-.g{display:flex;align-items:baseline;font-size:2.8vmin;padding:.45vmin 0;color:#c5cbd2}
-.g .tm{width:5.5vmin;font-size:2.6vmin}.g .tm.r{text-align:right;margin-left:auto;margin-right:0}
-.g .sc{width:6vmin;text-align:center}
+#spark{width:100%;height:6vmin;margin-top:1vmin;display:block}
+#nb{display:flex;flex-wrap:wrap}
+.g{display:flex;align-items:baseline;width:50%;font-size:2.4vmin;padding:.5vmin 0;color:#c5cbd2;white-space:nowrap}
+.g .tm{width:6.5vmin}.g .tm.r{text-align:left}
+.g .sc{width:5vmin;text-align:center}
 .g .w{color:#fff;font-weight:700}
-.g .st{margin-left:2vmin;font-size:1.9vmin;color:#f0b84a;width:11vmin}
+.g .st{margin-left:1vmin;font-size:1.6vmin;color:#f0b84a}
 .muted{color:#6b727a;font-size:2.6vmin}
 #nt{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:10;align-items:center;justify-content:center;font-size:12vmin;font-weight:200;color:#2c3036}
 body.night #nt{display:flex}
@@ -122,7 +123,7 @@ function btc(){
     for(i=0;i<p.length;i+=3){pts.push(Math.round(i/p.length*300)+','+Math.round(76-(p[i][1]-min)/((max-min)||1)*72));}
     var col=ch>=0?'#4fc97d':'#f06a5e';
     $('bb').className='';
-    $('bb').innerHTML='<div class="row"><span class="big" style="font-size:7.5vmin">'+Math.round(last).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €</span>'+
+    $('bb').innerHTML='<div class="row"><span class="big" style="font-size:6vmin">'+Math.round(last).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €</span>'+
       '<span class="mid '+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(1).replace('.',',')+' % sur 24 h</span></div>'+
       '<svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts.join(' ')+'"/></svg>';});}
 every(btc,300000);
@@ -140,7 +141,7 @@ function nba(){
       var live=list[i].status.type.state==='in';
       h+='<div class="g"><span class="tm'+(a.winner?' w':'')+'">'+a.team.abbreviation+'</span><span class="sc'+(a.winner?' w':'')+'">'+a.score+
         '</span><span>–</span><span class="sc'+(hm.winner?' w':'')+'">'+hm.score+'</span><span class="tm r'+(hm.winner?' w':'')+'">'+hm.team.abbreviation+
-        '</span><span class="st">'+(live?'En cours':'')+'</span></div>';}
+        '</span><span class="st">'+(live?'●':'')+'</span></div>';}
     $('nb').className='';$('nb').innerHTML=h||'<span class="muted">Aucun match cette nuit</span>';}
   function load(day){get('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates='+day,function(d){
     if(d&&d.events){for(var i=0;i<d.events.length;i++){var e=d.events[i];
@@ -170,6 +171,13 @@ $('f').onchange=function(){var files=this.files;if(!files.length||!db)return;
   for(i=0;i<files.length;i++){s.add(files[i]);}
   tx.oncomplete=loadPhotos;};
 openDB(loadPhotos);
+
+/* Un toucher : plein écran + verrouillage en paysage */
+document.addEventListener('click',function(e){var t=e.target.tagName;if(t==='LABEL'||t==='INPUT')return;
+  var el=document.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(rq&&!(document.fullscreenElement||document.webkitFullscreenElement)){
+    try{rq.call(el);}catch(x){}
+    setTimeout(function(){try{screen.orientation.lock('landscape').catch(function(){});}catch(x){}},600);}});
 
 /* Rechargement toutes les 6 h pour garder la tablette fluide */
 setTimeout(function(){location.reload();},6*3600*1000);
