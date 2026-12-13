@@ -129,14 +129,14 @@ every(tempo,1800000);
 
 /* Bitcoin */
 function btc(){
-  get('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=1',function(d){
+  get('https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=7',function(d){
     if(!d||!d.prices||!d.prices.length)return;var p=d.prices,last=p[p.length-1][1],first=p[0][1],ch=(last/first-1)*100;
     var min=Infinity,max=-Infinity,i,pts=[];for(i=0;i<p.length;i++){if(p[i][1]<min)min=p[i][1];if(p[i][1]>max)max=p[i][1];}
     for(i=0;i<p.length;i+=3){pts.push(Math.round(i/p.length*300)+','+Math.round(76-(p[i][1]-min)/((max-min)||1)*72));}
     var col=ch>=0?'#4fc97d':'#f06a5e';
     $('bb').className='';
     $('bb').innerHTML='<div class="row"><span class="big" style="font-size:6vmin">'+Math.round(last).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' €</span>'+
-      '<span class="mid '+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(1).replace('.',',')+' % sur 24 h</span></div>'+
+      '<span class="mid '+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+ch.toFixed(1).replace('.',',')+' % sur 7 j</span></div>'+
       '<svg id="spark" viewBox="0 0 300 80" preserveAspectRatio="none"><polyline fill="none" stroke="'+col+'" stroke-width="2" points="'+pts.join(' ')+'"/></svg>';});}
 every(btc,300000);
 
@@ -172,12 +172,21 @@ function loadPhotos(){
   q.onsuccess=function(){var c=q.result;if(c){blobs.push(c.value);c.continue();}else{
     var i;for(i=0;i<urls.length;i++){URL.revokeObjectURL(urls[i]);}urls=[];
     for(i=0;i<blobs.length;i++){urls.push(URL.createObjectURL(blobs[i]));}
-    for(i=urls.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=urls[i];urls[i]=urls[j];urls[j]=t;}
+    order=[];last=-1;
     $('empty').style.display=urls.length?'none':'flex';$('shade').style.display=urls.length?'block':'none';
     $('pick').style.display=urls.length?'block':'none';
     clearInterval(timer);cur=0;if(urls.length){next();timer=setInterval(next,20000);}}};}
+/* Tirage aléatoire : chaque photo passe une fois par "tour", l'ordre est remélangé à chaque tour */
+var order=[],last=-1;
+function pick(){
+  if(!order.length){var i,j,t;
+    for(i=0;i<urls.length;i++){order.push(i);}
+    for(i=order.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=order[i];order[i]=order[j];order[j]=t;}
+    /* évite la même photo deux fois de suite à la jonction de deux tours */
+    if(order.length>1&&order[order.length-1]===last){t=order[0];order[0]=order[order.length-1];order[order.length-1]=t;}}
+  last=order.pop();return last;}
 function next(){var a=$(flip?'p1':'p2'),b=$(flip?'p2':'p1');
-  a.style.backgroundImage='url('+urls[cur%urls.length]+')';a.className='ph on';b.className='ph';flip=1-flip;cur++;}
+  a.style.backgroundImage='url('+urls[pick()]+')';a.className='ph on';b.className='ph';flip=1-flip;}
 $('f').onchange=function(){var files=this.files;if(!files.length||!db)return;
   var tx=db.transaction('p','readwrite'),s=tx.objectStore('p'),i;s.clear();
   for(i=0;i<files.length;i++){s.add(files[i]);}
